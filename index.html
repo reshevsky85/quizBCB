@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Battlegroup Clash: Baltics - Rules Quiz</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .quiz-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        max-width: 800px;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      .quiz-header {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .quiz-header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      .progress-container {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        height: 10px;
+        margin-top: 20px;
+      }
+
+      .progress-bar {
+        background: white;
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.3s ease;
+        width: 0%;
+      }
+
+      .quiz-content {
+        padding: 40px;
+      }
+
+      .question-container {
+        margin-bottom: 30px;
+      }
+
+      .feedback-area {
+        margin-top: 25px;
+        padding: 20px;
+        border-radius: 10px;
+        display: none;
+      }
+
+      .feedback-correct {
+        background: #e8f5e8;
+        border: 2px solid #4caf50;
+        color: #2e7d32;
+      }
+
+      .feedback-incorrect {
+        background: #ffebee;
+        border: 2px solid #f44336;
+        color: #c62828;
+      }
+
+      .feedback-title {
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-bottom: 10px;
+      }
+
+      .feedback-answer {
+        margin: 10px 0;
+        font-weight: 500;
+      }
+
+      .feedback-rule {
+        font-style: italic;
+        font-size: 0.95rem;
+        color: #666;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #ddd;
+      }
+
+      .question-number {
+        color: #3498db;
+        font-weight: bold;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+      }
+
+      .question-text {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 25px;
+        line-height: 1.4;
+      }
+
+      .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .option {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .option:hover {
+        background: #e3f2fd;
+        border-color: #3498db;
+        transform: translateX(5px);
+      }
+
+      .option input[type="radio"] {
+        margin-right: 15px;
+        scale: 1.2;
+        accent-color: #3498db;
+      }
+
+      .option.selected {
+        background: #e3f2fd;
+        border-color: #3498db;
+      }
+
+      .nav-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 2px solid #f0f0f0;
+      }
+
+      .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      .results-screen {
+        text-align: center;
+        padding: 40px;
+      }
+
+      .score-circle {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 30px auto;
+        font-size: 3rem;
+        font-weight: bold;
+        color: white;
+        position: relative;
+      }
+
+      .score-excellent {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+      }
+      .score-good {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+      }
+      .score-average {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      }
+      .score-poor {
+        background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+      }
+
+      .performance-text {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 20px 0;
+        color: #2c3e50;
+      }
+
+      .score-details {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 30px;
+        margin: 30px 0;
+      }
+
+      .score-breakdown {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .stat-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #3498db;
+      }
+
+      .stat-label {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-top: 5px;
+      }
+
+      .review-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 30px;
+        margin: 30px 0;
+        text-align: left;
+      }
+
+      .review-section h3 {
+        color: #2c3e50;
+        margin-bottom: 25px;
+        text-align: center;
+        font-size: 1.4rem;
+      }
+
+      .incorrect-question {
+        background: white;
+        border-left: 4px solid #e74c3c;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .question-review-number {
+        color: #e74c3c;
+        font-weight: bold;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+      }
+
+      .question-review-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        line-height: 1.4;
+      }
+
+      .answer-review {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .your-answer {
+        padding: 10px 15px;
+        background: #ffebee;
+        border: 1px solid #ffcdd2;
+        border-radius: 5px;
+        color: #c62828;
+      }
+
+      .correct-answer {
+        padding: 10px 15px;
+        background: #e8f5e8;
+        border: 1px solid #c8e6c9;
+        border-radius: 5px;
+        color: #2e7d32;
+      }
+
+      .answer-label {
+        font-weight: bold;
+        font-size: 0.9rem;
+      }
+
+      .perfect-score {
+        text-align: center;
+        padding: 40px;
+        background: #e8f5e8;
+        border-radius: 10px;
+        margin: 30px 0;
+        color: #2e7d32;
+      }
+
+      .perfect-score h3 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+      }
+
+      .game-modes-screen {
+        padding: 40px;
+        text-align: left;
+      }
+
+      .modes-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #3498db;
+      }
+
+      .modes-header h2 {
+        color: #2c3e50;
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+      }
+
+      .modes-header p {
+        color: #7f8c8d;
+        font-size: 1.1rem;
+      }
+
+      .modes-content {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        margin-bottom: 40px;
+      }
+
+      .mode-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        border-left: 6px solid;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .mode-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      }
+
+      .basic-mode {
+        border-left-color: #27ae60;
+      }
+
+      .standard-mode {
+        border-left-color: #f39c12;
+      }
+
+      .advanced-mode {
+        border-left-color: #e74c3c;
+      }
+
+      .mode-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+      }
+
+      .mode-title h3 {
+        color: #2c3e50;
+        margin: 0;
+        font-size: 1.6rem;
+      }
+
+      .complexity-badge {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .complexity-badge.easy {
+        background: #27ae60;
+        color: white;
+      }
+
+      .complexity-badge.medium {
+        background: #f39c12;
+        color: white;
+      }
+
+      .complexity-badge.hard {
+        background: #e74c3c;
+        color: white;
+      }
+
+      .mode-description p {
+        font-size: 1.05rem;
+        color: #34495e;
+        margin-bottom: 20px;
+        line-height: 1.5;
+      }
+
+      .mode-features h4 {
+        color: #2c3e50;
+        margin: 15px 0 10px 0;
+        font-size: 1.1rem;
+      }
+
+      .mode-features ul {
+        margin: 0 0 15px 20px;
+        padding: 0;
+      }
+
+      .mode-features li {
+        margin: 8px 0;
+        line-height: 1.4;
+        color: #34495e;
+      }
+
+      .mode-features strong {
+        color: #2c3e50;
+      }
+
+      .mode-best-for {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        border-left: 4px solid #3498db;
+        font-size: 1rem;
+        color: #2c3e50;
+      }
+
+      .progression-guide {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 30px;
+        border-radius: 12px;
+        margin-top: 40px;
+      }
+
+      .progression-guide h3 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 30px;
+        font-size: 1.5rem;
+      }
+
+      .progression-steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .progression-step {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        min-width: 200px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .step-number {
+        width: 40px;
+        height: 40px;
+        background: #3498db;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        margin: 0 auto 15px auto;
+      }
+
+      .step-content h4 {
+        color: #2c3e50;
+        margin: 0 0 10px 0;
+        font-size: 1.1rem;
+      }
+
+      .step-content p {
+        color: #7f8c8d;
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.4;
+      }
+
+      .progression-arrow {
+        font-size: 2rem;
+        color: #3498db;
+        font-weight: bold;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      li {
+        list-style: none;
+      }
+
+      .game-modes-info {
+        margin-top: 60px;
+        padding: 40px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .game-modes-info h2 {
+        color: #2c3e50;
+        font-size: 2rem;
+        margin-bottom: 30px;
+        text-align: center;
+        border-bottom: 3px solid #3498db;
+        padding-bottom: 15px;
+      }
+
+      .mode-comparison {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .mode-comparison h3 {
+        color: #2c3e50;
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #ecf0f1;
+      }
+
+      .mode-comparison ul {
+        margin: 0;
+        padding: 0;
+      }
+
+      .mode-comparison li {
+        margin: 12px 0;
+        padding: 8px 0;
+        line-height: 1.5;
+        color: #34495e;
+      }
+
+      .advanced-mode-section {
+        margin-top: 40px;
+      }
+
+      @media (max-width: 768px) {
+        .progression-steps {
+          flex-direction: column;
+        }
+
+        .progression-arrow {
+          transform: rotate(90deg);
+        }
+
+        .mode-title {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .modes-content {
+          gap: 20px;
+        }
+
+        .game-modes-screen {
+          padding: 20px;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .quiz-header {
+          padding: 20px;
+        }
+
+        .quiz-header h1 {
+          font-size: 1.5rem;
+        }
+
+        .quiz-content {
+          padding: 20px;
+        }
+
+        .nav-buttons {
+          flex-direction: column;
+          gap: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <h1>Battlegroup Clash: Baltics</h1>
+        <p>Comprehensive Rules Quiz</p>
+        <div class="progress-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div id="quizScreen" class="quiz-content">
+        <div class="question-container">
+          <div class="question-number" id="questionNumber">
+            Question 1 of 30
+          </div>
+          <div class="question-text" id="questionText"></div>
+          <div class="options-container" id="optionsContainer"></div>
+        </div>
+
+        <div class="nav-buttons">
+          <button
+            class="btn btn-secondary"
+            id="prevBtn"
+            onclick="previousQuestion()"
+          >
+            Previous
+          </button>
+          <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
+            Next
+          </button>
+        </div>
+      </div>
+
+      <div id="resultsScreen" class="results-screen hidden">
+        <h2>Quiz Complete!</h2>
+        <div class="score-circle" id="scoreCircle">
+          <span id="finalScore"></span>
+        </div>
+        <div class="performance-text" id="performanceText"></div>
+
+        <div class="score-details">
+          <div class="score-breakdown">
+            <div class="stat-box">
+              <div class="stat-number" id="correctAnswers">0</div>
+              <div class="stat-label">Correct Answers</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number" id="incorrectAnswers">0</div>
+              <div class="stat-label">Incorrect Answers</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number" id="percentage">0%</div>
+              <div class="stat-label">Success Rate</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="reviewSection" class="review-section">
+          <h3>Review Incorrect Answers</h3>
+          <div id="incorrectQuestionsList"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="restartQuiz()">
+          Take Quiz Again
+        </button>
+      </div>
+    </div>
+
+    <div class="game-modes-info">
+      <h2>Game Mode Differences</h2>
+
+      <div class="mode-comparison">
+        <h3>Standard Mode adds to Basic Mode:</h3>
+        <ul>
+          <li>
+            <strong>Sync Matrix:</strong> Pre-game planning with Orders for each
+            Task Group
+          </li>
+          <li>
+            <strong>Fire Plans:</strong> Pre-planned target areas for artillery
+            and mortars
+          </li>
+          <li>
+            <strong>Morale System:</strong> Suppressed, Disrupted, and Broken
+            status effects
+          </li>
+          <li>
+            <strong>Rally Tests:</strong> Ability to recover from morale effects
+          </li>
+          <li>
+            <strong>Command Activations:</strong> HQ units can activate multiple
+            Task Groups
+          </li>
+          <li>
+            <strong>New Orders:</strong> Ability to change plans during the game
+            (costs ETX)
+          </li>
+          <li>
+            <strong>Enhanced ETX:</strong> More complex electronic warfare
+            mechanics
+          </li>
+        </ul>
+      </div>
+
+      <div class="mode-comparison advanced-mode-section">
+        <h3>Advanced Mode adds to Standard Mode:</h3>
+        <ul>
+          <li>
+            <strong>NATO Mission Command:</strong> Can issue one New Order per
+            turn without penalties
+          </li>
+          <li>
+            <strong>Russian Red Doctrine:</strong> Cannot deviate from original
+            orders or fire outside Fire Plans
+          </li>
+          <li>
+            <strong>Ammunition Tracking:</strong> Platoon-sized units have
+            limited ammo that depletes
+          </li>
+          <li>
+            <strong>REPLENDEM System:</strong> A1 Echelon units can resupply
+            ammo and ATGMs
+          </li>
+          <li>
+            <strong>Russian EW Advantage:</strong> Russians draw 2 EW Chits and
+            keep the better one
+          </li>
+          <li>
+            <strong>Supply Vulnerabilities:</strong> A1 Echelon units can be
+            targeted and destroyed
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          question: "What are the three phases of each turn?",
+          options: [
+            "Setup, Command, Action",
+            "Preparation, Command, Execution",
+            "Planning, Movement, Combat",
+            "Initiative, Activation, Clean-up",
+          ],
+          correct: 1,
+          rule: "Section 8: Sequence of Play",
+        },
+        {
+          question: "How many turns does each scenario last?",
+          options: [
+            "4-5 turns",
+            "5-6 turns",
+            "6-8 turns",
+            "Variable by scenario",
+          ],
+          correct: 1,
+          rule: "Page 3: Overview",
+        },
+        {
+          question: "Each turn represents what time period in real life?",
+          options: [
+            "5-15 minutes",
+            "15-30 minutes",
+            "30-60 minutes",
+            "1-2 hours",
+          ],
+          correct: 1,
+          rule: "Page 3: Overview",
+        },
+        {
+          question:
+            "A unit with a Purple Atk weapon can target which enemy types?",
+          options: [
+            "Only Purple targets",
+            "Purple and Gold targets",
+            "Grey and Purple targets",
+            "All target types",
+          ],
+          correct: 2,
+          rule: "Page 20: Targeting table",
+        },
+        {
+          question: "What can target a Gold (heavy armor) enemy unit?",
+          options: [
+            "Any weapon type",
+            "Only Gold Atk weapons",
+            "Purple or Gold Atk weapons",
+            "Gold Atk weapons or ATGMs",
+          ],
+          correct: 3,
+          rule: "Rule 4.3.3: Using ATGMs + Page 20 targeting table",
+        },
+        {
+          question: "Green Apers weapons can target:",
+          options: [
+            "All enemy types",
+            "Only Green (Foot) enemies",
+            "Green and Grey enemies",
+            "Everything except Gold armor",
+          ],
+          correct: 1,
+          rule: "Page 20: Targeting table",
+        },
+        {
+          question: "When do you write your Sync Matrix?",
+          options: [
+            "At the start of each turn",
+            "During the Preparation Phase only",
+            "Before each Command Phase",
+            "Whenever you want to change orders",
+          ],
+          correct: 1,
+          rule: "Section 1.2: Produce a Sync Matrix",
+        },
+        {
+          question: "What happens when you issue New Orders to a Task Group?",
+          options: [
+            "Nothing special",
+            "Enemy draws 1 ETX marker, your units get Reorg markers",
+            "You lose initiative",
+            "The Task Group activates immediately",
+          ],
+          correct: 1,
+          rule: "Section 2.2: New Orders",
+        },
+        {
+          question: "What is Red Doctrine in Advanced mode?",
+          options: [
+            "Russian units get extra attacks",
+            "Russian units cannot deviate from their original orders",
+            "Russian units get better morale",
+            "Russian units move faster",
+          ],
+          correct: 1,
+          rule: "Section 1.2.3: Red Doctrine",
+        },
+        {
+          question:
+            "How many ETX markers does the enemy draw when you fire artillery WITHOUT UAS spotting?",
+          options: ["1 marker", "2 markers", "3 markers", "4 markers"],
+          correct: 2,
+          rule: "Section 2.3.1: Electronic Warfare in BC:B",
+        },
+        {
+          question: 'ETX markers with value "0":',
+          options: [
+            "Become Target markers",
+            "Are ignored in the EW Activity phase",
+            "Force you to draw EW Chits",
+            "Give the enemy bonuses",
+          ],
+          correct: 1,
+          rule: "Section 2.3.1: Electronic Warfare in BC:B",
+        },
+        {
+          question:
+            "What is the maximum number of EW Chits a side can draw in one EW Activity phase?",
+          options: ["1", "2", "3", "No limit"],
+          correct: 1,
+          rule: "Section 2.3: EW Activity (steps 3-4)",
+        },
+        {
+          question:
+            "What is the minimum distance you must move when taking a Move Action?",
+          options: ["100m", "250m", "500m", "1000m"],
+          correct: 1,
+          rule: "Section 4.1: Movement Requirements & Restrictions",
+        },
+        {
+          question: "What terrain is No-Go for Tracked and Wheeled units?",
+          options: ["Light Woods", "Urban terrain", "Dense Woods", "Rivers"],
+          correct: 2,
+          rule: "Section 4.1.1: No-Go Terrain",
+        },
+        {
+          question: "A unit with a Suppressed marker moves at what speed?",
+          options: ["Normal speed", "75% speed", "50% speed", "25% speed"],
+          correct: 2,
+          rule: "Section 2.1.1: Morale effects table",
+        },
+        {
+          question: "What is the maximum range for most Direct Fire weapons?",
+          options: ["1000m", "2000m", "3000m", "4000m"],
+          correct: 1,
+          rule: "Section 4.3.2: Weapons Firepower and Range",
+        },
+        {
+          question: "Troop Quality 6 provides what DRM for Direct Fire?",
+          options: ["+1", "+2", "+3", "+4"],
+          correct: 1,
+          rule: "Direct Fire DRM Table (Player Aid 3)",
+        },
+        {
+          question: "An Overwatch marker provides what DRM bonus?",
+          options: ["+1", "+2", "+3", "No bonus"],
+          correct: 1,
+          rule: "Direct Fire DRM Table (Player Aid 3)",
+        },
+        {
+          question: "What are the four Morale Status levels?",
+          options: [
+            "Good, Bad, Broken, Eliminated",
+            "Good, Suppressed, Disrupted, Broken",
+            "Fresh, Tired, Exhausted, Broken",
+            "Ready, Cautious, Shaken, Routed",
+          ],
+          correct: 1,
+          rule: "Section 2.1.1: Morale",
+        },
+        {
+          question: "A Disrupted unit suffers which penalties?",
+          options: [
+            "-1 TQ, 50% movement",
+            "-2 TQ, cannot activate",
+            "-2 TQ, 50% movement, cannot move toward enemies in LOS, cannot assault",
+            "Immediately eliminated",
+          ],
+          correct: 2,
+          rule: "Section 2.1.1: Morale effects table",
+        },
+        {
+          question: "When does a unit become Broken?",
+          options: [
+            "When it takes any hit while Disrupted",
+            "When it takes a hit while Disrupted and fails a Rally test",
+            "When it fails any Rally test",
+            "When it reaches 0 Resilience",
+          ],
+          correct: 1,
+          rule: "Section 2.1.1.1: Broken",
+        },
+        {
+          question: "Which units require ISTAR assets to fire?",
+          options: [
+            "All units",
+            "Only Artillery",
+            "Artillery and FPV",
+            "Artillery, FPV, and Mortars",
+          ],
+          correct: 2,
+          rule: "Section 4.4: LOS ISTAR Requirements",
+        },
+        {
+          question: "What is the Danger Close distance for Artillery?",
+          options: ["250m", "500m", "750m", "1000m"],
+          correct: 1,
+          rule: "Section 4.4.1: Danger Close",
+        },
+        {
+          question: "FPV drones can perform what special action?",
+          options: [
+            "Move twice per turn",
+            "Fire without ISTAR",
+            "Double-tap (fire twice immediately)",
+            "Ignore terrain effects",
+          ],
+          correct: 2,
+          rule: "Section 4.4: FPV - Double-Tap Strike",
+        },
+        {
+          question: "What is the maximum distance attackers can assault from?",
+          options: ["500m", "750m", "1000m", "2000m"],
+          correct: 2,
+          rule: "Section 4.5: Assault (basic requirements)",
+        },
+        {
+          question:
+            "After an assault, what happens to all participating units?",
+          options: [
+            "They get Moved markers",
+            "They get Reorg markers and lose 2 ammo each",
+            "They get Moved and Reorg markers and lose 2 ammo each",
+            "Nothing special",
+          ],
+          correct: 2,
+          rule: "Section 4.5: Resolving an Assault (steps 7-8)",
+        },
+        {
+          question:
+            "When must defenders Pull Back instead of engaging in assault?",
+          options: [
+            "When outnumbered 2:1",
+            "When they have no Foot FEs within 250m",
+            "When they are Disrupted",
+            "When they fail a morale test",
+          ],
+          correct: 1,
+          rule: "Section 4.5: Resolving an Assault (step 3)",
+        },
+        {
+          question:
+            "In Advanced mode, what happens when a PL-sized FE runs out of ammo?",
+          options: [
+            "It cannot fire at all",
+            'It uses the "1" column regardless of Firepower Value',
+            "It gets eliminated",
+            "It must be resupplied immediately",
+          ],
+          correct: 1,
+          rule: "Section 4.3.2: Weapons Firepower and Range",
+        },
+        {
+          question: "A1 Echelon units are used for:",
+          options: [
+            "Command and control",
+            "Reconnaissance",
+            "Resupplying ammo and ATGMs",
+            "Electronic warfare",
+          ],
+          correct: 2,
+          rule: "Section 4.9: REPLENDEM",
+        },
+        {
+          question: "What is NATO's special ability in Advanced mode?",
+          options: [
+            "Extra movement",
+            "Better weapons",
+            "Mission Command (can issue New Orders without penalties once per turn)",
+            "More ammunition",
+          ],
+          correct: 2,
+          rule: "Section 2.2.1: Mission Command",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let userAnswers = [];
+      let score = 0;
+
+      function displayQuestion() {
+        const question = questions[currentQuestion];
+        document.getElementById("questionNumber").textContent = `Question ${
+          currentQuestion + 1
+        } of ${questions.length}`;
+        document.getElementById("questionText").textContent = question.question;
+
+        const optionsContainer = document.getElementById("optionsContainer");
+        optionsContainer.innerHTML = "";
+
+        question.options.forEach((option, index) => {
+          const optionDiv = document.createElement("div");
+          optionDiv.className = "option";
+          optionDiv.innerHTML = `
+                    <input type="radio" name="answer" value="${index}" id="option${index}">
+                    <label for="option${index}">${String.fromCharCode(
+            97 + index
+          )}) ${option}</label>
+                `;
+
+          optionDiv.addEventListener("click", () => selectOption(index));
+          optionsContainer.appendChild(optionDiv);
+        });
+
+        // Add feedback area
+        const feedbackArea = document.createElement("div");
+        feedbackArea.id = "feedbackArea";
+        feedbackArea.className = "feedback-area";
+        optionsContainer.appendChild(feedbackArea);
+
+        // Restore previous selection and show feedback if already answered
+        if (userAnswers[currentQuestion] !== undefined) {
+          selectOption(userAnswers[currentQuestion]);
+        }
+
+        updateProgress();
+        updateNavigationButtons();
+      }
+
+      function selectOption(index) {
+        // Clear previous selections
+        document
+          .querySelectorAll(".option")
+          .forEach((opt) => opt.classList.remove("selected"));
+        document
+          .querySelectorAll('input[name="answer"]')
+          .forEach((input) => (input.checked = false));
+
+        // Select new option
+        document.getElementById(`option${index}`).checked = true;
+        document.querySelectorAll(".option")[index].classList.add("selected");
+
+        userAnswers[currentQuestion] = index;
+
+        // Show immediate feedback
+        showFeedback(index);
+      }
+
+      function showFeedback(selectedIndex) {
+        const question = questions[currentQuestion];
+        const feedbackArea = document.getElementById("feedbackArea");
+        const isCorrect = selectedIndex === question.correct;
+
+        // Clear previous feedback styling
+        feedbackArea.className = "feedback-area";
+
+        if (isCorrect) {
+          feedbackArea.classList.add("feedback-correct");
+          feedbackArea.innerHTML = `
+                    <div class="feedback-title">✓ Correct!</div>
+                    <div class="feedback-answer">Your answer: ${String.fromCharCode(
+                      97 + selectedIndex
+                    )}) ${question.options[selectedIndex]}</div>
+                    <div class="feedback-rule">Rule Reference: ${
+                      question.rule
+                    }</div>
+                `;
+        } else {
+          feedbackArea.classList.add("feedback-incorrect");
+          feedbackArea.innerHTML = `
+                    <div class="feedback-title">✗ Incorrect</div>
+                    <div class="feedback-answer">Your answer: ${String.fromCharCode(
+                      97 + selectedIndex
+                    )}) ${question.options[selectedIndex]}</div>
+                    <div class="feedback-answer">Correct answer: ${String.fromCharCode(
+                      97 + question.correct
+                    )}) ${question.options[question.correct]}</div>
+                    <div class="feedback-rule">Rule Reference: ${
+                      question.rule
+                    }</div>
+                `;
+        }
+
+        feedbackArea.style.display = "block";
+      }
+
+      function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+          currentQuestion++;
+          displayQuestion();
+        } else {
+          calculateScore();
+          showResults();
+        }
+      }
+
+      function previousQuestion() {
+        if (currentQuestion > 0) {
+          currentQuestion--;
+          displayQuestion();
+        }
+      }
+
+      function updateNavigationButtons() {
+        document.getElementById("prevBtn").disabled = currentQuestion === 0;
+        document.getElementById("nextBtn").textContent =
+          currentQuestion === questions.length - 1 ? "Finish Quiz" : "Next";
+      }
+
+      function updateProgress() {
+        const progress = ((currentQuestion + 1) / questions.length) * 100;
+        document.getElementById("progressBar").style.width = `${progress}%`;
+      }
+
+      function calculateScore() {
+        score = 0;
+        userAnswers.forEach((answer, index) => {
+          if (answer === questions[index].correct) {
+            score++;
+          }
+        });
+      }
+
+      function showResults() {
+        document.getElementById("quizScreen").classList.add("hidden");
+        document.getElementById("resultsScreen").classList.remove("hidden");
+
+        const percentage = Math.round((score / questions.length) * 100);
+        const incorrect = questions.length - score;
+
+        document.getElementById(
+          "finalScore"
+        ).textContent = `${score}/${questions.length}`;
+        document.getElementById("correctAnswers").textContent = score;
+        document.getElementById("incorrectAnswers").textContent = incorrect;
+        document.getElementById("percentage").textContent = `${percentage}%`;
+
+        const scoreCircle = document.getElementById("scoreCircle");
+        const performanceText = document.getElementById("performanceText");
+
+        if (score >= 26) {
+          scoreCircle.className = "score-circle score-excellent";
+          performanceText.textContent = "Expert Commander!";
+        } else if (score >= 21) {
+          scoreCircle.className = "score-circle score-good";
+          performanceText.textContent = "Competent Officer";
+        } else if (score >= 16) {
+          scoreCircle.className = "score-circle score-average";
+          performanceText.textContent = "Learning the Ropes";
+        } else if (score >= 11) {
+          scoreCircle.className = "score-circle score-average";
+          performanceText.textContent = "Needs More Training";
+        } else {
+          scoreCircle.className = "score-circle score-poor";
+          performanceText.textContent = "Back to Basic Training";
+        }
+
+        // Show review of incorrect answers
+        showIncorrectAnswers();
+      }
+
+      function showIncorrectAnswers() {
+        const reviewSection = document.getElementById("reviewSection");
+        const incorrectQuestionsList = document.getElementById(
+          "incorrectQuestionsList"
+        );
+
+        // Find all incorrect answers
+        const incorrectAnswers = [];
+        userAnswers.forEach((answer, index) => {
+          if (answer !== questions[index].correct) {
+            incorrectAnswers.push(index);
+          }
+        });
+
+        if (incorrectAnswers.length === 0) {
+          // Perfect score - show congratulations message
+          incorrectQuestionsList.innerHTML = `
+                    <div class="perfect-score">
+                        <h3>Perfect Score! 🎉</h3>
+                        <p>Congratulations! You got every question correct. You have mastered the Battlegroup Clash: Baltics rules!</p>
+                    </div>
+                `;
+        } else {
+          // Show incorrect questions with explanations
+          let reviewHTML = "";
+
+          incorrectAnswers.forEach((questionIndex) => {
+            const question = questions[questionIndex];
+            const userAnswerIndex = userAnswers[questionIndex];
+            const correctAnswerIndex = question.correct;
+
+            reviewHTML += `
+                        <div class="incorrect-question">
+                            <div class="question-review-number">Question ${
+                              questionIndex + 1
+                            }</div>
+                            <div class="question-review-text">${
+                              question.question
+                            }</div>
+                            <div class="answer-review">
+                                <div class="your-answer">
+                                    <div class="answer-label">Your Answer:</div>
+                                    ${
+                                      userAnswerIndex !== undefined
+                                        ? String.fromCharCode(
+                                            97 + userAnswerIndex
+                                          ) +
+                                          ") " +
+                                          question.options[userAnswerIndex]
+                                        : "No answer selected"
+                                    }
+                                </div>
+                                <div class="correct-answer">
+                                    <div class="answer-label">Correct Answer:</div>
+                                    ${String.fromCharCode(
+                                      97 + correctAnswerIndex
+                                    )}) ${question.options[correctAnswerIndex]}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+          });
+
+          incorrectQuestionsList.innerHTML = reviewHTML;
+        }
+      }
+
+      function restartQuiz() {
+        currentQuestion = 0;
+        userAnswers = [];
+        score = 0;
+        document.getElementById("resultsScreen").classList.add("hidden");
+        document.getElementById("quizScreen").classList.remove("hidden");
+        displayQuestion();
+      }
+
+      // Initialize quiz
+      displayQuestion();
+    </script>
+  </body>
+</html>
