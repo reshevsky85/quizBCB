@@ -789,12 +789,13 @@
     <script>
       const questions = [
         {
-          question: "What are the three phases of each turn?",
+          question:
+            "What are the two phases of each turn (after the initial Preparation Phase)?",
           options: [
-            "Setup, Command, Action",
-            "Preparation, Command, Execution",
-            "Planning, Movement, Combat",
-            "Initiative, Activation, Clean-up",
+            "Setup and Action",
+            "Command and Execution",
+            "Planning and Combat",
+            "Initiative and Clean-up",
           ],
           correct: 1,
           rule: "Section 8: Sequence of Play",
@@ -839,10 +840,10 @@
             "Any weapon type",
             "Only Gold Atk weapons",
             "Purple or Gold Atk weapons",
-            "Gold Atk weapons or ATGMs",
+            "Gold Atk weapons, ATGMs, or Indirect Fire",
           ],
           correct: 3,
-          rule: "Rule 4.3.3: Using ATGMs + Page 20 targeting table",
+          rule: "Rule 4.3.3: Using ATGMs + Page 20 targeting table + Indirect Fire rules",
         },
         {
           question: "Green Apers weapons can target:",
@@ -852,14 +853,14 @@
             "Green and Grey enemies",
             "Everything except Gold armor",
           ],
-          correct: 1,
+          correct: 2,
           rule: "Page 20: Targeting table",
         },
         {
           question: "When do you write your Sync Matrix?",
           options: [
             "At the start of each turn",
-            "During the Preparation Phase only",
+            "During the Preparation Phase only (once per game)",
             "Before each Command Phase",
             "Whenever you want to change orders",
           ],
@@ -890,10 +891,10 @@
         },
         {
           question:
-            "How many ETX markers does the enemy draw when you fire artillery WITHOUT UAS spotting?",
+            "In Basic mode, how many ETX markers does the enemy draw when you fire artillery WITHOUT UAS spotting?",
           options: ["1 marker", "2 markers", "3 markers", "4 markers"],
           correct: 2,
-          rule: "Section 2.3.1: Electronic Warfare in BC:B",
+          rule: "Section 2.3.1: Electronic Warfare in BC:B (Basic Mode)",
         },
         {
           question: 'ETX markers with value "0":',
@@ -922,7 +923,12 @@
         },
         {
           question: "What terrain is No-Go for Tracked and Wheeled units?",
-          options: ["Light Woods", "Urban terrain", "Dense Woods", "Rivers"],
+          options: [
+            "Light Woods",
+            "Urban terrain",
+            "Dense Woods and Rivers",
+            "Rivers only",
+          ],
           correct: 2,
           rule: "Section 4.1.1: No-Go Terrain",
         },
